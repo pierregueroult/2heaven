@@ -61,6 +61,11 @@ public final class NoReferenceIdentityComparisonRule implements Rule {
     }
 
     @Override
+    public Severity defaultSeverity() {
+        return Severity.ERROR;
+    }
+
+    @Override
     public List<LintViolation> check(LintContext context) {
         List<LintViolation> violations = new ArrayList<>();
         if (context.compilationUnit().isEmpty()) {
@@ -92,7 +97,7 @@ public final class NoReferenceIdentityComparisonRule implements Rule {
                         if (isReferenceType(left) && isReferenceType(right)) {
                             long position = trees.getSourcePositions().getStartPosition(node);
                             var lineColumn = context.lineColumn(position);
-                            violations.add(new LintViolation(context.path(), name(), Severity.WARNING,
+                            violations.add(new LintViolation(context.path(), name(), defaultSeverity(),
                                     lineColumn.line(), lineColumn.column(),
                                     (kind == Tree.Kind.EQUAL_TO ? "==" : "!=")
                                             + " compares object references, not contents; use equals()"));

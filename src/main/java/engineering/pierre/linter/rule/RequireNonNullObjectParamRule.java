@@ -13,7 +13,6 @@ import javax.lang.model.element.Modifier;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,7 +56,7 @@ public final class RequireNonNullObjectParamRule implements Rule {
         for (VariableTree param : method.getParameters()) {
             if (isObjectType(param.getType())
                     && !hasRequireNonNull(method.getBody(), param.getName().toString())) {
-                violations.add(violation(context, param, Severity.WARNING,
+                violations.add(violation(context, param,
                         "Parameter '" + param.getName() + "' of public method '"
                                 + method.getName() + "' is of type Object and must be "
                                 + "guarded with Objects.requireNonNull"));

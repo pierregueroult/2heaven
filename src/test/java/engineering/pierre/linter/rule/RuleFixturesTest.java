@@ -33,6 +33,8 @@ final class RuleFixturesTest {
                     "fixtures/" + rule.name() + "/bad.java should be flagged by " + rule.name());
             assertTrue(badViolations.stream().allMatch(v -> v.ruleName().equals(rule.name())),
                     "bad.java should only contain violations of " + rule.name());
+            assertTrue(badViolations.stream().allMatch(v -> v.severity() == rule.defaultSeverity()),
+                    rule.name() + " should report at its default severity " + rule.defaultSeverity());
 
             List<LintViolation> goodViolations = rule.check(SourceParser.parse(good));
             assertTrue(goodViolations.isEmpty(),

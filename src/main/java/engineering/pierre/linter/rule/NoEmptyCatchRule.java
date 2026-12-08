@@ -25,6 +25,11 @@ public final class NoEmptyCatchRule implements Rule {
     }
 
     @Override
+    public Severity defaultSeverity() {
+        return Severity.ERROR;
+    }
+
+    @Override
     public List<LintViolation> check(LintContext context) {
         List<LintViolation> violations = new ArrayList<>();
         if (context.compilationUnit().isEmpty()) {
@@ -34,7 +39,7 @@ public final class NoEmptyCatchRule implements Rule {
             @Override
             public Void visitCatch(CatchTree node, Void unused) {
                 if (node.getBlock().getStatements().isEmpty()) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "Empty catch block swallows '" + node.getParameter().getName()
                                     + "'; handle it or rethrow"));
                 }

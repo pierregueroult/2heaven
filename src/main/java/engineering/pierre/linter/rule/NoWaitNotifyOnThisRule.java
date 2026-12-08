@@ -8,7 +8,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,13 +46,13 @@ public final class NoWaitNotifyOnThisRule implements Rule {
                     if (MONITOR_METHODS.contains(memberSelect.getIdentifier().toString())
                             && memberSelect.getExpression() instanceof IdentifierTree self
                             && self.getName().contentEquals("this")) {
-                        violations.add(violation(context, node, Severity.WARNING,
+                        violations.add(violation(context, node,
                                 memberSelect.getIdentifier() + "() on 'this'; use a dedicated lock object"));
                     }
                 } else if (select instanceof IdentifierTree id
                         && MONITOR_METHODS.contains(id.getName().toString())) {
                     // bare call: implicitly this.wait()/notify()/notifyAll()
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             id.getName() + "() is an implicit this." + id.getName()
                                     + "(); use a dedicated lock object"));
                 }

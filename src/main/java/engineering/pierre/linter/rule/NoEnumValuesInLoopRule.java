@@ -7,7 +7,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +44,7 @@ public final class NoEnumValuesInLoopRule implements Rule {
                         && invocation.getMethodSelect() instanceof MemberSelectTree select
                         && select.getIdentifier().contentEquals("values")
                         && invocation.getArguments().isEmpty()) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "Enum.values() clones the constants array on every call; "
                                     + "hoist it out of the loop or use EnumSet.allOf(...)"));
                 }

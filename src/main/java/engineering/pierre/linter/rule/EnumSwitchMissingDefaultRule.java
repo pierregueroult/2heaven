@@ -11,7 +11,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import javax.lang.model.element.Modifier;
 import java.util.ArrayDeque;
@@ -107,7 +106,7 @@ public final class EnumSwitchMissingDefaultRule implements Rule {
                         }
                     }
                     if (!hasDefault && !covered.containsAll(constants)) {
-                        violations.add(violation(context, node, Severity.WARNING,
+                        violations.add(violation(context, node,
                                 "switch over enum '" + selectorType + "' has no default and misses "
                                         + missing(constants, covered)
                                         + "; the compiler silently adds an empty default"));

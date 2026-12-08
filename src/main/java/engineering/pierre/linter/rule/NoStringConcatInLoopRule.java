@@ -16,7 +16,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -145,7 +144,7 @@ public final class NoStringConcatInLoopRule implements Rule {
                 if (loopDepth > 0
                         && node.getKind() == Tree.Kind.PLUS_ASSIGNMENT
                         && isStringVariable(node.getVariable())) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "String concatenation with += in a loop; use a StringBuilder"));
                 }
                 return super.visitCompoundAssignment(node, unused);
@@ -157,7 +156,7 @@ public final class NoStringConcatInLoopRule implements Rule {
                         && isStringVariable(node.getVariable())
                         && node.getExpression() instanceof BinaryTree binary
                         && binary.getKind() == Tree.Kind.PLUS) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "String concatenation with + in a loop; use a StringBuilder"));
                 }
                 return super.visitAssignment(node, unused);

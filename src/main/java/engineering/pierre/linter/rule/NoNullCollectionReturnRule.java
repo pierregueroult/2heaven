@@ -7,7 +7,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -69,7 +68,7 @@ public final class NoNullCollectionReturnRule implements Rule {
                     var returnType = methods.peek().getReturnType();
                     if (returnType != null
                             && COLLECTION_TYPES.contains(TypeNames.simpleName(returnType))) {
-                        violations.add(violation(context, node, Severity.WARNING,
+                        violations.add(violation(context, node,
                                 "returning null from a " + TypeNames.simpleName(returnType)
                                         + " method forces null checks on every caller; "
                                         + "return an empty collection instead"));

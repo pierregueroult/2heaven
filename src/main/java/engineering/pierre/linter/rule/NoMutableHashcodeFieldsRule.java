@@ -31,6 +31,11 @@ public final class NoMutableHashcodeFieldsRule implements Rule {
     }
 
     @Override
+    public Severity defaultSeverity() {
+        return Severity.ERROR;
+    }
+
+    @Override
     public List<LintViolation> check(LintContext context) {
         List<LintViolation> violations = new ArrayList<>();
         if (context.compilationUnit().isEmpty()) {
@@ -53,7 +58,7 @@ public final class NoMutableHashcodeFieldsRule implements Rule {
                         if (member instanceof VariableTree field) {
                             var flags = field.getModifiers().getFlags();
                             if (!flags.contains(Modifier.STATIC) && !flags.contains(Modifier.FINAL)) {
-                                violations.add(violation(context, field, Severity.WARNING,
+                                violations.add(violation(context, field,
                                         "Field '" + field.getName() + "' is mutable but the class overrides "
                                                 + "hashCode(); mutating it breaks hash-based collections "
                                                 + "(make it final or use an immutable key)"));

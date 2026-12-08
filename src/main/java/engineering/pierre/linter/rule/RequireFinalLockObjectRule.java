@@ -11,7 +11,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import javax.lang.model.element.Modifier;
 import java.util.ArrayDeque;
@@ -77,7 +76,7 @@ public final class RequireFinalLockObjectRule implements Rule {
             @Override
             public Void visitMethod(MethodTree node, Void unused) {
                 if (node.getModifiers().getFlags().contains(Modifier.SYNCHRONIZED)) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "synchronized method locks on 'this', which is publicly reachable; "
                                     + "use a `private final Object` lock or a ReentrantLock"));
                 }
@@ -96,7 +95,7 @@ public final class RequireFinalLockObjectRule implements Rule {
                     fieldName = memberSelect.getIdentifier().toString();
                 }
                 if (fieldName == null || fieldName.equals("this")) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "synchronized on '" + expression + "' is not a dedicated lock; "
                                     + "use a `private final Object` lock or a ReentrantLock"));
                 } else {
@@ -108,7 +107,7 @@ public final class RequireFinalLockObjectRule implements Rule {
                         boolean lockType = LOCK_TYPE_NAMES.contains(
                                 TypeNames.simpleName(field.getType()));
                         if (!privateFinal || !lockType) {
-                            violations.add(violation(context, node, Severity.WARNING,
+                            violations.add(violation(context, node,
                                     "lock field '" + fieldName + "' must be `private final` with type "
                                             + "Object or ReentrantLock (current: "
                                             + field.getModifiers().getFlags().toString().toLowerCase()

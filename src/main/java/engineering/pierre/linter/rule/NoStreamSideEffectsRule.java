@@ -14,7 +14,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -62,7 +61,7 @@ public final class NoStreamSideEffectsRule implements Rule {
                         && receiverChainHasStreamSource(select.getExpression())) {
                     String operation = select.getIdentifier().toString();
                     if (SIDE_EFFECT_OPS.contains(operation)) {
-                        violations.add(violation(context, node, Severity.WARNING,
+                        violations.add(violation(context, node,
                                 "'" + operation + "' is a side effect in a stream pipeline; "
                                         + "use a side-effect-free operation such as collect"));
                     }
@@ -136,11 +135,11 @@ public final class NoStreamSideEffectsRule implements Rule {
             private void checkTarget(Tree target) {
                 if (target instanceof IdentifierTree id
                         && !declaredInLambda.contains(id.getName().toString())) {
-                    violations.add(violation(context, target, Severity.WARNING,
+                    violations.add(violation(context, target,
                             "Stream lambda must not mutate captured variable '"
                                     + id.getName() + "'"));
                 } else if (target instanceof ArrayAccessTree) {
-                    violations.add(violation(context, target, Severity.WARNING,
+                    violations.add(violation(context, target,
                             "Stream lambda must not mutate array elements"));
                 }
             }

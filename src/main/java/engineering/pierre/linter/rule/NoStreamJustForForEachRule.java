@@ -7,7 +7,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,7 +49,7 @@ public final class NoStreamJustForForEachRule implements Rule {
                         && memberSelect.getExpression() instanceof MethodInvocationTree source
                         && source.getMethodSelect() instanceof MemberSelectTree sourceSelect
                         && STREAM_SOURCES.contains(sourceSelect.getIdentifier().toString())) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             memberSelect.getIdentifier() + "() on a fresh stream is useless; "
                                     + "call forEach directly on the collection"));
                 } else if (node.getMethodSelect() instanceof IdentifierTree) {

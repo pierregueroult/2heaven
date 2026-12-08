@@ -12,7 +12,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import javax.lang.model.element.Modifier;
 import java.util.ArrayList;
@@ -75,12 +74,12 @@ public final class ConstructorFieldInitRule implements Rule {
                 for (VariableTree field : instanceFields) {
                     String fieldName = field.getName().toString();
                     if (field.getInitializer() != null) {
-                        violations.add(violation(context, field, Severity.WARNING,
+                        violations.add(violation(context, field,
                                 "Field '" + fieldName + "' must not be initialized inline; "
                                         + "assign it in a constructor"));
                     } else if (!(field.getType() instanceof PrimitiveTypeTree)
                             && !assignedInConstructor.contains(fieldName)) {
-                        violations.add(violation(context, field, Severity.WARNING,
+                        violations.add(violation(context, field,
                                 "Field '" + fieldName + "' of type '"
                                         + TypeNames.simpleName(field.getType())
                                         + "' must be initialized in a constructor"));

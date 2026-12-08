@@ -29,6 +29,11 @@ public final class NoCatchGenericExceptionRule implements Rule {
     }
 
     @Override
+    public Severity defaultSeverity() {
+        return Severity.ERROR;
+    }
+
+    @Override
     public List<LintViolation> check(LintContext context) {
         List<LintViolation> violations = new ArrayList<>();
         if (context.compilationUnit().isEmpty()) {
@@ -39,7 +44,7 @@ public final class NoCatchGenericExceptionRule implements Rule {
             public Void visitCatch(CatchTree node, Void unused) {
                 String typeName = TypeNames.simpleName(node.getParameter().getType());
                 if (GENERIC_TYPES.contains(typeName)) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "Catching '" + typeName + "' is too broad; catch a more specific exception"));
                 }
                 return super.visitCatch(node, unused);

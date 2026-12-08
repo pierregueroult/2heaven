@@ -7,7 +7,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +47,7 @@ public final class NoNullCollectionElementRule implements Rule {
                 if (node.getMethodSelect() instanceof MemberSelectTree select
                         && ADDING_METHODS.contains(select.getIdentifier().toString())
                         && node.getArguments().stream().anyMatch(arg -> isNullLiteral(arg))) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             select.getIdentifier() + "(..., null) stores null in a collection; "
                                     + "use Optional.empty() or a sentinel instead"));
                 }

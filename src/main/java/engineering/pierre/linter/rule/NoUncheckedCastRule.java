@@ -27,6 +27,11 @@ public final class NoUncheckedCastRule implements Rule {
     }
 
     @Override
+    public Severity defaultSeverity() {
+        return Severity.ERROR;
+    }
+
+    @Override
     public List<LintViolation> check(LintContext context) {
         List<LintViolation> violations = new ArrayList<>();
         if (context.compilationUnit().isEmpty()) {
@@ -36,7 +41,7 @@ public final class NoUncheckedCastRule implements Rule {
             @Override
             public Void visitTypeCast(TypeCastTree node, Void unused) {
                 if (node.getType() instanceof ParameterizedTypeTree parameterized) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "Cast to '" + TypeNames.simpleName(parameterized)
                                     + "<...>' is unchecked due to type erasure"));
                 }

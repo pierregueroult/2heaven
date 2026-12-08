@@ -29,6 +29,11 @@ public final class EqualsWithoutHashCodeRule implements Rule {
     }
 
     @Override
+    public Severity defaultSeverity() {
+        return Severity.ERROR;
+    }
+
+    @Override
     public List<LintViolation> check(LintContext context) {
         List<LintViolation> violations = new ArrayList<>();
         if (context.compilationUnit().isEmpty()) {
@@ -58,10 +63,10 @@ public final class EqualsWithoutHashCodeRule implements Rule {
                     }
                 }
                 if (hasEquals && !hasHashCode) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "Class overrides equals(Object) but not hashCode()"));
                 } else if (hasHashCode && !hasEquals) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "Class overrides hashCode() but not equals(Object)"));
                 }
             }

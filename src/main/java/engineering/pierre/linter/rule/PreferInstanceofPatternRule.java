@@ -9,7 +9,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +51,7 @@ public final class PreferInstanceofPatternRule implements Rule {
                         && instanceOf.getPattern() == null
                         && node.getThenStatement() instanceof BlockTree block
                         && hasManualCastOf(block, instanceOf.getExpression().toString())) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "instanceof + manual cast: use a pattern variable, "
                                     + "`if (" + instanceOf.getExpression() + " instanceof "
                                     + instanceOf.getType() + " t)`"));

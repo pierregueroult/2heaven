@@ -8,7 +8,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import javax.lang.model.element.Modifier;
 import java.util.ArrayList;
@@ -54,7 +53,7 @@ public final class PreferFinalClassRule implements Rule {
                         && !name.isEmpty()
                         && !extendedInFile.contains(name)
                         && isOpenForInheritance(node)) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "Class '" + name + "' should be final unless designed for inheritance"));
                 }
                 return super.visitClass(node, unused);

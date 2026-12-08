@@ -32,6 +32,11 @@ public final class NoWaitOutsideWhileLoopRule implements Rule {
     }
 
     @Override
+    public Severity defaultSeverity() {
+        return Severity.ERROR;
+    }
+
+    @Override
     public List<LintViolation> check(LintContext context) {
         List<LintViolation> violations = new ArrayList<>();
         if (context.compilationUnit().isEmpty()) {
@@ -65,7 +70,7 @@ public final class NoWaitOutsideWhileLoopRule implements Rule {
                     name = id.getName().toString();
                 }
                 if ("wait".equals(name) && whileDepth == 0) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "wait() outside a while loop: a lost notify() blocks forever; "
                                     + "guard it with `while (condition) { ... wait(); }`"));
                 }
