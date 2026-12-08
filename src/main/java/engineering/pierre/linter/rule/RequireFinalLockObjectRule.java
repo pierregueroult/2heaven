@@ -47,7 +47,7 @@ public final class RequireFinalLockObjectRule implements Rule {
     @Override
     public List<LintViolation> check(LintContext context) {
         List<LintViolation> violations = new ArrayList<>();
-        if (context.compilationUnit().isEmpty()) {
+        if (!context.hasAst()) {
             return violations;
         }
         final class LockScanner extends TreeScanner<Void, Void> {

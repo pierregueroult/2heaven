@@ -26,13 +26,6 @@ public record LintContext(
         Objects.requireNonNull(trees, "trees");
     }
 
-    /// A context for a file that could not be parsed: source-based rules can
-    /// still run, AST-based rules should bail out via [hasAst].
-    public static LintContext sourceOnly(Path path, String source) {
-        return new LintContext(path, source, source.lines().toList(),
-                Optional.empty(), Optional.empty());
-    }
-
     public boolean hasAst() {
         return compilationUnit.isPresent();
     }

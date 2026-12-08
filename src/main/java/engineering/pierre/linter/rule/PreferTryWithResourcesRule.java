@@ -30,7 +30,7 @@ public final class PreferTryWithResourcesRule implements Rule {
     @Override
     public List<LintViolation> check(LintContext context) {
         List<LintViolation> violations = new ArrayList<>();
-        if (context.compilationUnit().isEmpty()) {
+        if (!context.hasAst()) {
             return violations;
         }
         final class TryScanner extends TreeScanner<Void, Void> {
