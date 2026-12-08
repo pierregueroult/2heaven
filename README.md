@@ -140,6 +140,16 @@ var violations = Linter.withBuiltInRules().lint(java.nio.file.Path.of("src/main/
 `lint(...)` accepts single files or collections and returns `LintViolation`s
 sorted by path, line and column.
 
+To apply the same policy as the CLI (`rule.*` overrides, `off`, `failOn`,
+`exclude`), load it with `LintConfig`:
+
+```java
+var rules = Linter.withBuiltInRules().rules();
+var config = LintConfig.load(Path.of(".2heaven.properties"), rules);
+var violations = config.linter(rules).lint(files);
+boolean failed = violations.stream().anyMatch(config::isFailure);
+```
+
 ## Analysis limits
 
 Most rules inspect syntax rather than resolved project types. The reference
