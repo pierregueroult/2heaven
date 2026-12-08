@@ -19,8 +19,8 @@ jobs:
           distribution: temurin
           java-version: 27
 
-      - name: Build jar
-        run: mvn -q package -DskipTests
+      - name: Test and build jar
+        run: mvn -q verify
 
       - name: Create release with jar asset
         uses: softprops/action-gh-release@v2

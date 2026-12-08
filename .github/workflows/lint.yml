@@ -19,8 +19,8 @@ jobs:
           distribution: temurin
           java-version: 27
 
-      - name: Build executable jar
-        run: mvn -q package -DskipTests
+      - name: Test and build executable jar
+        run: mvn -q verify
 
       - name: Run 2heaven on its own sources
         run: java -jar target/2heaven-*.jar src/main/java src/test/java
