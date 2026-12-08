@@ -15,7 +15,10 @@ import javax.tools.ToolProvider;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 
 /// Type attribution for rules that need to know the type of an expression.
@@ -26,6 +29,9 @@ import java.util.function.BiConsumer;
 /// empty constructors), which would corrupt the other rules. Compile errors are
 /// ignored: unresolved expressions get an error type, which rules must treat as
 /// unknown.
+///
+/// The file's source root, derived from its package declaration, is put on the
+/// source path so types declared in other files of the project resolve too.
 final class TypeAttribution {
 
     private TypeAttribution() {
@@ -41,8 +47,10 @@ final class TypeAttribution {
         }
         try (StandardJavaFileManager fileManager =
                      compiler.getStandardFileManager(null, null, StandardCharsets.UTF_8)) {
+            List<String> options = new ArrayList<>(List.of("-proc:none"));
+            sourceRoot(context).ifPresent(root -> options.addAll(List.of("-sourcepath", root.toString())));
             JavacTask task = (JavacTask) compiler.getTask(
-                    null, fileManager, new DiagnosticCollector<>(), List.of("-proc:none"), null,
+                    null, fileManager, new DiagnosticCollector<>(), options, null,
                     fileManager.getJavaFileObjects(context.path().toFile()));
             CompilationUnitTree unit = task.parse().iterator().next();
             try {
@@ -54,6 +62,26 @@ final class TypeAttribution {
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot read " + context.path(), e);
         }
+    }
+
+    /// The directory the file's package lives in: `src/main/java` for
+    /// `src/main/java/a/b/C.java` declaring `package a.b`, the file's own
+    /// directory without a package, empty when the path does not match it.
+    static Optional<Path> sourceRoot(LintContext context) {
+        Path directory = context.path().toAbsolutePath().getParent();
+        var packageName = context.compilationUnit().map(CompilationUnitTree::getPackageName);
+        if (packageName.isEmpty()) {
+            return Optional.ofNullable(directory);
+        }
+        List<String> segments = List.of(packageName.get().toString().split("\\."));
+        for (String segment : segments.reversed()) {
+            if (directory == null || directory.getFileName() == null
+                    || !directory.getFileName().toString().equals(segment)) {
+                return Optional.empty();
+            }
+            directory = directory.getParent();
+        }
+        return Optional.ofNullable(directory);
     }
 
     /// Whether [type] is a declared type that is [qualifiedName] or one of its
