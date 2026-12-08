@@ -44,6 +44,11 @@ public final class NoRawTypesRule implements Rule {
     }
 
     @Override
+    public Severity defaultSeverity() {
+        return Severity.ERROR;
+    }
+
+    @Override
     public List<LintViolation> check(LintContext context) {
         List<LintViolation> violations = new ArrayList<>();
         if (context.compilationUnit().isEmpty()) {
@@ -68,7 +73,7 @@ public final class NoRawTypesRule implements Rule {
             @Override
             public Void visitNewClass(NewClassTree node, Void unused) {
                 if (isRawGeneric(node.getIdentifier())) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "Raw type '" + TypeNames.simpleName(node.getIdentifier())
                                     + "'; provide type arguments"));
                 }
@@ -78,7 +83,7 @@ public final class NoRawTypesRule implements Rule {
             @Override
             public Void visitTypeCast(TypeCastTree node, Void unused) {
                 if (isRawGeneric(node.getType())) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "Raw type '" + TypeNames.simpleName(node.getType())
                                     + "' in cast; provide type arguments"));
                 }
@@ -96,7 +101,7 @@ public final class NoRawTypesRule implements Rule {
 
             private void checkType(Tree type, List<LintViolation> violations, LintContext context) {
                 if (type != null && isRawGeneric(type)) {
-                    violations.add(violation(context, type, Severity.WARNING,
+                    violations.add(violation(context, type,
                             "Raw type '" + TypeNames.simpleName(type) + "'; provide type arguments"));
                 }
             }

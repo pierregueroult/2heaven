@@ -33,6 +33,11 @@ public final class NoAnonymousClassForLambdaRule implements Rule {
     }
 
     @Override
+    public Severity defaultSeverity() {
+        return Severity.INFO;
+    }
+
+    @Override
     public List<LintViolation> check(LintContext context) {
         List<LintViolation> violations = new ArrayList<>();
         if (context.compilationUnit().isEmpty()) {
@@ -53,7 +58,7 @@ public final class NoAnonymousClassForLambdaRule implements Rule {
                         }
                     }
                     if (methods == 1 && fields == 0) {
-                        violations.add(violation(context, node, Severity.INFO,
+                        violations.add(violation(context, node,
                                 "Single-method anonymous class; use a lambda or method reference"));
                     }
                 }

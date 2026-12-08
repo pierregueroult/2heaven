@@ -8,7 +8,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +43,7 @@ public final class PreferTryWithResourcesRule implements Rule {
                         public Void visitMethodInvocation(MethodInvocationTree invocation, Void unused) {
                             if (invocation.getMethodSelect() instanceof MemberSelectTree select
                                     && select.getIdentifier().contentEquals("close")) {
-                                violations.add(violation(context, invocation, Severity.WARNING,
+                                violations.add(violation(context, invocation,
                                         "Manual close() in finally; use try-with-resources"));
                             }
                             return super.visitMethodInvocation(invocation, unused);

@@ -31,6 +31,11 @@ public final class NoSwallowInterruptedExceptionRule implements Rule {
     }
 
     @Override
+    public Severity defaultSeverity() {
+        return Severity.ERROR;
+    }
+
+    @Override
     public List<LintViolation> check(LintContext context) {
         List<LintViolation> violations = new ArrayList<>();
         if (context.compilationUnit().isEmpty()) {
@@ -66,7 +71,7 @@ public final class NoSwallowInterruptedExceptionRule implements Rule {
                     }
                 }.scan(node.getBlock(), null);
                 if (!handled[0]) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "InterruptedException is swallowed; rethrow it or call "
                                     + "Thread.currentThread().interrupt()"));
                 }

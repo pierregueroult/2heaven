@@ -6,7 +6,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +35,7 @@ public final class NoPrintStackTraceRule implements Rule {
             public Void visitMethodInvocation(MethodInvocationTree node, Void unused) {
                 if (node.getMethodSelect() instanceof MemberSelectTree select
                         && select.getIdentifier().contentEquals("printStackTrace")) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "printStackTrace() hides the failure; use a logger or rethrow"));
                 }
                 return super.visitMethodInvocation(node, unused);

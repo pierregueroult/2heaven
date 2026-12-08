@@ -7,7 +7,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +43,7 @@ public final class NoStreamOfIntegerRule implements Rule {
                 if ("Stream".equals(TypeNames.simpleName(node.getType()))
                         && node.getTypeArguments().size() == 1
                         && "Integer".equals(TypeNames.simpleName(node.getTypeArguments().getFirst()))) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "Stream<Integer> boxes every element; use IntStream instead "
                                     + "(e.g. mapToInt, IntStream.range)"));
                 }
@@ -58,7 +57,7 @@ public final class NoStreamOfIntegerRule implements Rule {
                         && "Stream".equals(TypeNames.simpleName(select.getExpression()))
                         && node.getTypeArguments().stream()
                                 .anyMatch(arg -> "Integer".equals(TypeNames.simpleName(arg)))) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "Stream.<Integer> boxes every element; use IntStream instead "
                                     + "(e.g. IntStream.of)"));
                 }

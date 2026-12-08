@@ -9,7 +9,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +47,7 @@ public final class NoMapGetNullCheckRule implements Rule {
                     Tree left = node.getLeftOperand();
                     Tree right = node.getRightOperand();
                     if (isNullLiteral(left) && isGetCall(right) || isNullLiteral(right) && isGetCall(left)) {
-                        violations.add(violation(context, node, Severity.WARNING,
+                        violations.add(violation(context, node,
                                 "null-checking get(...) hides the Map.get-returns-null contract; "
                                         + "use getOrDefault/computeIfAbsent/containsKey"));
                     }

@@ -11,7 +11,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -77,7 +76,7 @@ public final class NonDelegatingConstructorSuperLastRule implements Rule {
                 }
                 var statements = constructor.getBody().getStatements();
                 if (statements.isEmpty()) {
-                    violations.add(violation(context, constructor, Severity.WARNING,
+                    violations.add(violation(context, constructor,
                             "Non-delegating constructor must call super() as its last statement"));
                     return;
                 }
@@ -85,7 +84,7 @@ public final class NonDelegatingConstructorSuperLastRule implements Rule {
                     return; // delegates to another constructor: not delegating
                 }
                 if (!isConstructorInvocation(statements.getLast(), "super")) {
-                    violations.add(violation(context, constructor, Severity.WARNING,
+                    violations.add(violation(context, constructor,
                             "Non-delegating constructor must call super() as its last statement"));
                 }
             }

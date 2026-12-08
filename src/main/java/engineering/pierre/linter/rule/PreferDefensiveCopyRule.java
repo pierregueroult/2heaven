@@ -9,7 +9,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -77,7 +76,7 @@ public final class PreferDefensiveCopyRule implements Rule {
                     VariableTree field = findField(id.getName().toString());
                     if (field != null
                             && COLLECTION_TYPES.contains(TypeNames.simpleName(field.getType()))) {
-                        violations.add(violation(context, node, Severity.WARNING,
+                        violations.add(violation(context, node,
                                 "returning field '" + id.getName() + "' exposes the internal mutable "
                                         + TypeNames.simpleName(field.getType())
                                         + "; return a copy (List.copyOf) or an unmodifiable view"));

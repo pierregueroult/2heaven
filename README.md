@@ -11,14 +11,14 @@ project required.
 | `require-non-null-object-param` | WARNING | Object parameters that should be `@NonNull` / null-checked |
 | `non-delegating-constructor-super-last` | WARNING | Non-delegating constructors not calling `super()` last |
 | `no-stream-side-effects` | WARNING | Side effects inside stream pipelines |
-| `no-empty-catch` | WARNING | Empty `catch` blocks |
+| `no-empty-catch` | ERROR | Empty `catch` blocks |
 | `no-catch-generic-exception` | ERROR | Catching `Exception`/`Throwable`/`RuntimeException` |
 | `no-print-stack-trace` | WARNING | `printStackTrace()` calls |
-| `no-swallow-interrupted-exception` | WARNING | Swallowed `InterruptedException` |
+| `no-swallow-interrupted-exception` | ERROR | Swallowed `InterruptedException` |
 | `no-deprecated-thread-control` | WARNING | Deprecated `Thread.stop/suspend/resume` |
-| `no-raw-types` | WARNING | Raw types |
-| `no-unchecked-cast` | WARNING | Unchecked casts |
-| `equals-without-hashcode` | WARNING | `equals()` without `hashCode()` |
+| `no-raw-types` | ERROR | Raw types |
+| `no-unchecked-cast` | ERROR | Unchecked casts |
+| `equals-without-hashcode` | ERROR | `equals()` without `hashCode()` |
 | `no-string-concat-in-loop` | WARNING | String concatenation in loops |
 | `prefer-try-with-resources` | WARNING | Manual `close()` instead of try-with-resources |
 | `no-anonymous-class-for-lambda` | INFO | Single-method anonymous classes usable as lambdas |
@@ -28,14 +28,14 @@ project required.
 | `no-boxed-long-or-int` | WARNING | Boxed `Integer`/`Long` where `int`/`long` can be used |
 | `no-stream-of-integer` | WARNING | `Stream<Integer>` (even as an intermediate step) instead of `IntStream` |
 | `prefer-final-class` | WARNING | Non-`final` classes not designed for inheritance (abstract, sealed and in-file-extended classes are exempt) |
-| `no-wait-outside-while-loop` | WARNING | `wait()` not inside a `while` loop on a condition (lost-notification deadlock) |
+| `no-wait-outside-while-loop` | ERROR | `wait()` not inside a `while` loop on a condition (lost-notification deadlock) |
 | `require-final-lock-object` | WARNING | `synchronized` monitors that are not a `private final Object` / `ReentrantLock` |
-| `no-reference-identity-comparison` | WARNING | `==` / `!=` on objects instead of `equals()` (excludes null checks, enums, and `java.lang.Class` objects) |
+| `no-reference-identity-comparison` | ERROR | `==` / `!=` on objects instead of `equals()` (excludes null checks, enums, and `java.lang.Class` objects) |
 | `no-public-mutable-fields` | WARNING | `public` non-`final` fields (breaks encapsulation) |
 | `no-extends-collection` | WARNING | Extending `ArrayList`/`HashMap`/... exposes the whole collection API; prefer composition |
-| `equals-overload-not-override` | WARNING | `equals(X)` with `X != Object` overloads but never overrides `equals(Object)` |
+| `equals-overload-not-override` | ERROR | `equals(X)` with `X != Object` overloads but never overrides `equals(Object)` |
 | `no-stream-just-for-foreach` | WARNING | `collection.stream().forEach(...)` instead of `collection.forEach(...)` |
-| `no-stream-without-terminal-op` | WARNING | Stream pipeline with no terminal operation (lazy: computes nothing) |
+| `no-stream-without-terminal-op` | ERROR | Stream pipeline with no terminal operation (lazy: computes nothing) |
 | `no-map-get-null-check` | WARNING | Null-checking `map.get(key)` instead of `getOrDefault`/`computeIfAbsent`/`containsKey` |
 | `no-null-collection-element` | WARNING | `add(null)` / `put(k, null)` on collections |
 | `no-null-collection-return` | WARNING | `return null` from a Collection/Map-returning method (return an empty one) |
@@ -44,7 +44,11 @@ project required.
 | `prefer-instanceof-pattern` | WARNING | `instanceof` + manual cast instead of a pattern variable `instanceof T t` |
 | `no-catch-and-rethrow-same` | WARNING | `catch (E e) { throw e; }` — propagate with `throws` instead |
 | `enum-switch-missing-default` | WARNING | Enum switch with no `default` and not covering all constants (compiler adds a silent empty default) |
-| `no-mutable-hashcode-fields` | WARNING | Mutable fields in a class overriding `hashCode()` (breaks hash-based collections) |
+| `no-mutable-hashcode-fields` | ERROR | Mutable fields in a class overriding `hashCode()` (breaks hash-based collections) |
+
+ERROR is reserved for bugs and broken contracts (`equals`/`hashCode`, lost
+interrupts, lazy streams that never run, ...); WARNING and INFO flag style and
+performance. With the default `failOn=ERROR`, only ERROR findings fail the run.
 
 Each rule ships a fixture pair under `src/test/resources/fixtures/<rule-name>/`
 (`bad.java` is flagged, `good.java` is not). `RuleFixturesTest` verifies every

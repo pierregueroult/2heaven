@@ -7,7 +7,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import javax.lang.model.element.Modifier;
 import java.util.ArrayList;
@@ -47,7 +46,7 @@ public final class NoPublicMutableFieldsRule implements Rule {
                     if (member instanceof VariableTree field) {
                         var flags = field.getModifiers().getFlags();
                         if (flags.contains(Modifier.PUBLIC) && !flags.contains(Modifier.FINAL)) {
-                            violations.add(violation(context, field, Severity.WARNING,
+                            violations.add(violation(context, field,
                                     "Public mutable field '" + field.getName()
                                             + "' breaks encapsulation; make it private with an accessor"
                                             + " or declare it final"));

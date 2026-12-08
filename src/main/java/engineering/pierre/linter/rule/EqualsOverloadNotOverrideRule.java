@@ -29,6 +29,11 @@ public final class EqualsOverloadNotOverrideRule implements Rule {
     }
 
     @Override
+    public Severity defaultSeverity() {
+        return Severity.ERROR;
+    }
+
+    @Override
     public List<LintViolation> check(LintContext context) {
         List<LintViolation> violations = new ArrayList<>();
         if (context.compilationUnit().isEmpty()) {
@@ -45,7 +50,7 @@ public final class EqualsOverloadNotOverrideRule implements Rule {
                         && node.getParameters().size() == 1
                         && !"Object".equals(TypeNames.simpleName(
                                 node.getParameters().getFirst().getType()))) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "equals(" + TypeNames.simpleName(node.getParameters().getFirst().getType())
                                     + ") overloads but does not override equals(Object); "
                                     + "use equals(Object) with a pattern so collections work"));

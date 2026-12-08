@@ -5,7 +5,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,7 +48,7 @@ public final class NoExtendsCollectionRule implements Rule {
                 var extendsClause = node.getExtendsClause();
                 if (extendsClause != null
                         && COLLECTION_CLASSES.contains(TypeNames.simpleName(extendsClause))) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "Class '" + node.getSimpleName() + "' extends "
                                     + TypeNames.simpleName(extendsClause)
                                     + " and exposes its whole API; prefer composition"));

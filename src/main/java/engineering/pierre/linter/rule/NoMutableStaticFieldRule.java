@@ -7,7 +7,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import javax.lang.model.element.Modifier;
 import java.util.ArrayList;
@@ -47,7 +46,7 @@ public final class NoMutableStaticFieldRule implements Rule {
                             if (flags.contains(Modifier.STATIC)
                                     && !flags.contains(Modifier.FINAL)
                                     && !flags.contains(Modifier.VOLATILE)) {
-                                violations.add(violation(context, field, Severity.WARNING,
+                                violations.add(violation(context, field,
                                         "Mutable static field '" + field.getName()
                                                 + "' is shared across threads without visibility guarantees"));
                             }

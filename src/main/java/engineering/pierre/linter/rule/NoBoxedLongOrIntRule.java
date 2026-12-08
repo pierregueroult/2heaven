@@ -10,7 +10,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -71,7 +70,7 @@ public final class NoBoxedLongOrIntRule implements Rule {
             public Void visitNewClass(NewClassTree node, Void unused) {
                 String boxed = BOXED_TO_PRIMITIVE.get(TypeNames.simpleName(node.getIdentifier()));
                 if (boxed != null) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "Boxed '" + TypeNames.simpleName(node.getIdentifier())
                                     + "'; use primitive '" + boxed + "' instead"));
                 }
@@ -85,7 +84,7 @@ public final class NoBoxedLongOrIntRule implements Rule {
                 }
                 String boxed = BOXED_TO_PRIMITIVE.get(TypeNames.simpleName(type));
                 if (boxed != null) {
-                    violations.add(violation(context, type, Severity.WARNING,
+                    violations.add(violation(context, type,
                             "Boxed '" + TypeNames.simpleName(type)
                                     + "'; use primitive '" + boxed + "' instead"));
                 }

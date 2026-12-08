@@ -39,6 +39,11 @@ public final class NoStreamWithoutTerminalOpRule implements Rule {
     }
 
     @Override
+    public Severity defaultSeverity() {
+        return Severity.ERROR;
+    }
+
+    @Override
     public List<LintViolation> check(LintContext context) {
         List<LintViolation> violations = new ArrayList<>();
         if (context.compilationUnit().isEmpty()) {
@@ -56,7 +61,7 @@ public final class NoStreamWithoutTerminalOpRule implements Rule {
                         && invocation.getMethodSelect() instanceof MemberSelectTree lastSelect
                         && INTERMEDIATE_OPS.contains(lastSelect.getIdentifier().toString())
                         && chainContainsStreamSource(lastSelect.getExpression())) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "stream pipeline ends with '" + lastSelect.getIdentifier()
                                     + "' (intermediate op) and no terminal operation: "
                                     + "the pipeline is lazy and computes nothing"));

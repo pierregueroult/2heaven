@@ -17,15 +17,20 @@ public interface Rule {
     /// Human-readable summary of what the rule enforces.
     String description();
 
+    /// Severity of this rule's findings when the configuration does not
+    /// override it. ERROR is reserved for bugs and broken contracts.
+    default Severity defaultSeverity() {
+        return Severity.WARNING;
+    }
+
     /// Inspects [context] and returns every violation found, possibly none.
     List<LintViolation> check(LintContext context);
 
     /// Convenience factory for AST-based rules: builds a [LintViolation] of
-    /// this rule located at [tree]'s start position.
-    default LintViolation violation(LintContext context, Tree tree,
-                                    Severity severity, String message) {
+    /// this rule, at its [defaultSeverity], located at [tree]'s start position.
+    default LintViolation violation(LintContext context, Tree tree, String message) {
         var position = context.lineColumnOf(tree);
-        return new LintViolation(context.path(), name(), severity,
+        return new LintViolation(context.path(), name(), defaultSeverity(),
                 position.line(), position.column(), message);
     }
 }

@@ -7,7 +7,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +45,7 @@ public final class NoCatchAndRethrowSameRule implements Rule {
                         && statements.getFirst() instanceof ThrowTree throwTree
                         && throwTree.getExpression() instanceof IdentifierTree id
                         && id.getName().contentEquals(node.getParameter().getName())) {
-                    violations.add(violation(context, node, Severity.WARNING,
+                    violations.add(violation(context, node,
                             "catch (" + node.getParameter().getType() + " " + id.getName()
                                     + ") only rethrows; declare throws on the method instead"));
                 }

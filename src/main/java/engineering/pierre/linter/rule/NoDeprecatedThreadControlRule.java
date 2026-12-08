@@ -7,7 +7,6 @@ import com.sun.source.util.TreeScanner;
 import engineering.pierre.linter.LintContext;
 import engineering.pierre.linter.LintViolation;
 import engineering.pierre.linter.Rule;
-import engineering.pierre.linter.Severity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +45,7 @@ public final class NoDeprecatedThreadControlRule implements Rule {
                 if (node.getMethodSelect() instanceof MemberSelectTree select) {
                     String method = select.getIdentifier().toString();
                     if (ALWAYS_FLAGGED.contains(method) || isThreadStop(select, method)) {
-                        violations.add(violation(context, node, Severity.ERROR,
+                        violations.add(violation(context, node,
                                 "Thread." + method + "() is deprecated and unsafe; use interrupt()"));
                     }
                 }
