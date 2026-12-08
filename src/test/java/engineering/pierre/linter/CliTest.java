@@ -79,4 +79,19 @@ final class CliTest {
         assertEquals("", errors.toString());
     }
 
+    @Test
+    void githubFormatPrintsWorkflowAnnotations(@TempDir Path directory) throws IOException {
+        Objects.requireNonNull(directory);
+        Path source = directory.resolve("Example.java");
+        Files.writeString(source, "final class Example { void run() { try { } catch (RuntimeException e) { } } }");
+        var bytes = new ByteArrayOutputStream();
+        try (var output = new PrintStream(bytes)) {
+            assertEquals(1, Main.run(new String[]{"--format", "github", source.toString()}, output, output));
+        }
+        String printed = bytes.toString();
+        assertTrue(printed.contains("::error file="), printed);
+        assertTrue(printed.contains("Example.java,line=1,col="), printed);
+        assertTrue(printed.contains(",title=no-empty-catch::"), printed);
+        assertEquals(2, run("--format", "xml", source.toString()));
+    }
 }

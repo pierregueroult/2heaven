@@ -34,7 +34,7 @@ public final class NoNullCollectionElementRule implements Rule {
     @Override
     public List<LintViolation> check(LintContext context) {
         List<LintViolation> violations = new ArrayList<>();
-        if (context.compilationUnit().isEmpty()) {
+        if (!context.hasAst()) {
             return violations;
         }
         final class NoNullCollectionElementRuleScanner extends TreeScanner<Void, Void> {

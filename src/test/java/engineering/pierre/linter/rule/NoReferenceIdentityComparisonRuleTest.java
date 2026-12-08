@@ -167,4 +167,50 @@ final class NoReferenceIdentityComparisonRuleTest {
         assertEquals(1, violations.size());
     }
 
+
+    @Test
+    void typeDeclaredInAnotherFileOfThePackageIsResolved() throws IOException {
+        Path packageDir = Files.createDirectories(tempDir.resolve("shop"));
+        Files.writeString(packageDir.resolve("Money.java"), """
+                package shop;
+
+                public record Money(long cents) {
+                }
+                """);
+        Path wallet = packageDir.resolve("Wallet.java");
+        Files.writeString(wallet, """
+                package shop;
+
+                final class Wallet {
+                    boolean same(Money a, Money b) {
+                        return a == b;
+                    }
+                }
+                """);
+
+        List<LintViolation> violations = rule.check(SourceParser.parse(wallet));
+
+        assertEquals(1, violations.size());
+    }
+
+    @Test
+    void typeDeclaredInAnotherFileOfTheDefaultPackageIsResolved() throws IOException {
+        Path defaultDir = Files.createDirectories(tempDir.resolve("course"));
+        Files.writeString(defaultDir.resolve("Point.java"), """
+                record Point(int x, int y) {
+                }
+                """);
+        Path shapes = defaultDir.resolve("Shapes.java");
+        Files.writeString(shapes, """
+                final class Shapes {
+                    boolean same(Point a, Point b) {
+                        return a != b;
+                    }
+                }
+                """);
+
+        List<LintViolation> violations = rule.check(SourceParser.parse(shapes));
+
+        assertEquals(1, violations.size());
+    }
 }

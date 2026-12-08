@@ -62,4 +62,36 @@ final class NoMapGetNullCheckRuleTest {
 
         assertTrue(violations.isEmpty(), "Expected no violations but got: " + violations);
     }
+
+    @Test
+    void getOnNonMapReceiverIsAccepted() throws IOException {
+        List<LintViolation> violations = check("""
+                import java.lang.ref.WeakReference;
+                import java.util.List;
+                import java.util.function.Supplier;
+
+                class Sample {
+                    boolean alive(WeakReference<Object> ref, Supplier<String> supplier, List<String> list) {
+                        return ref.get() != null && supplier.get() == null && list.get(0) != null;
+                    }
+                }
+                """);
+
+        assertTrue(violations.isEmpty(), "Expected no violations but got: " + violations);
+    }
+
+    @Test
+    void getOnMapSubtypeIsFlagged() throws IOException {
+        List<LintViolation> violations = check("""
+                import java.util.HashMap;
+
+                class Sample {
+                    boolean has(HashMap<String, Integer> map) {
+                        return null == map.get("key");
+                    }
+                }
+                """);
+
+        assertEquals(1, violations.size());
+    }
 }

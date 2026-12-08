@@ -7,6 +7,8 @@ import com.sun.source.tree.ParameterizedTypeTree;
 import com.sun.source.tree.PrimitiveTypeTree;
 import com.sun.source.tree.Tree;
 
+import java.util.Locale;
+
 /// Helpers to extract simple names from type trees without type attribution.
 final class TypeNames {
 
@@ -30,7 +32,7 @@ final class TypeNames {
             return simpleName(array.getType());
         }
         if (type instanceof PrimitiveTypeTree primitive) {
-            return primitive.getPrimitiveTypeKind().toString().toLowerCase();
+            return primitive.getPrimitiveTypeKind().toString().toLowerCase(Locale.ROOT);
         }
         return "";
     }

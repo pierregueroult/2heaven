@@ -15,7 +15,7 @@ project required.
 | `no-catch-generic-exception` | ERROR | Catching `Exception`/`Throwable`/`RuntimeException` |
 | `no-print-stack-trace` | WARNING | `printStackTrace()` calls |
 | `no-swallow-interrupted-exception` | ERROR | Swallowed `InterruptedException` |
-| `no-deprecated-thread-control` | WARNING | Deprecated `Thread.stop/suspend/resume` |
+| `no-deprecated-thread-control` | ERROR | `Thread.stop/suspend/resume` on a `Thread` receiver (removed, unsafe) |
 | `no-raw-types` | ERROR | Raw types |
 | `no-unchecked-cast` | ERROR | Unchecked casts |
 | `equals-without-hashcode` | ERROR | `equals()` without `hashCode()` |
@@ -36,7 +36,7 @@ project required.
 | `equals-overload-not-override` | ERROR | `equals(X)` with `X != Object` overloads but never overrides `equals(Object)` |
 | `no-stream-just-for-foreach` | WARNING | `collection.stream().forEach(...)` instead of `collection.forEach(...)` |
 | `no-stream-without-terminal-op` | ERROR | Stream pipeline with no terminal operation (lazy: computes nothing) |
-| `no-map-get-null-check` | WARNING | Null-checking `map.get(key)` instead of `getOrDefault`/`computeIfAbsent`/`containsKey` |
+| `no-map-get-null-check` | ERROR | Null-checking `map.get(key)` on a `java.util.Map` instead of `getOrDefault`/`computeIfAbsent`/`containsKey` |
 | `no-null-collection-element` | WARNING | `add(null)` / `put(k, null)` on collections |
 | `no-null-collection-return` | WARNING | `return null` from a Collection/Map-returning method (return an empty one) |
 | `prefer-defensive-copy` | WARNING | Returning a mutable collection field directly instead of `List.copyOf`/unmodifiable view |
@@ -62,7 +62,7 @@ no installation, no code in the consuming project:
 
 ```bash
 curl -sL -o 2heaven.jar \
-  https://github.com/pierregueroult/2heaven/releases/latest/download/2heaven-0.2.0.jar
+  https://github.com/pierregueroult/2heaven/releases/latest/download/2heaven-0.3.0.jar
 java -jar 2heaven.jar src/main/java
 ```
 
@@ -73,6 +73,8 @@ java -jar 2heaven.jar src/main/java
   The default threshold is ERROR. Parse failures include source locations; files
   with invalid syntax are never silently treated as clean.
 - Overlapping input paths are normalized and deduplicated.
+- `--format github` prints each finding as a GitHub Actions annotation
+  (`::error file=...,line=...::message`), so it shows up on the pull request diff.
 
 ### Configuration and suppressions
 
@@ -112,11 +114,11 @@ In GitHub Actions:
 ```yaml
 - uses: actions/setup-java@v4
   with: { distribution: temurin, java-version: 27 }
-- run: curl -sL -o 2heaven.jar https://github.com/pierregueroult/2heaven/releases/latest/download/2heaven-0.2.0.jar
-- run: java -jar 2heaven.jar src/main/java
+- run: curl -sL -o 2heaven.jar https://github.com/pierregueroult/2heaven/releases/latest/download/2heaven-0.3.0.jar
+- run: java -jar 2heaven.jar --format github src/main/java
 ```
 
-Pin the URL to a specific tag (e.g. `releases/download/v0.2.0/...`) for
+Pin the URL to a specific tag (e.g. `releases/download/v0.3.0/...`) for
 reproducible builds. Requires Java 27+ on the runner.
 
 ## Use as a library
@@ -125,7 +127,7 @@ reproducible builds. Requires Java 27+ on the runner.
 <dependency>
     <groupId>engineering.pierre</groupId>
     <artifactId>2heaven</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
 </dependency>
 ```
 
@@ -138,14 +140,27 @@ var violations = Linter.withBuiltInRules().lint(java.nio.file.Path.of("src/main/
 `lint(...)` accepts single files or collections and returns `LintViolation`s
 sorted by path, line and column.
 
+To apply the same policy as the CLI (`rule.*` overrides, `off`, `failOn`,
+`exclude`), load it with `LintConfig`:
+
+```java
+var rules = Linter.withBuiltInRules().rules();
+var config = LintConfig.load(Path.of(".2heaven.properties"), rules);
+var violations = config.linter(rules).lint(files);
+boolean failed = violations.stream().anyMatch(config::isFailure);
+```
+
 ## Analysis limits
 
-Most rules inspect syntax rather than resolved project types. The reference
-identity rule performs a separate best-effort type analysis and skips unresolved
-operand types. Project classpaths and cross-file semantic analysis are not yet
-configurable; a successful run does not certify full type coverage. Compiler
-messages from this best-effort pass do not appear as raw CLI output. Syntax
-errors in the main parsing pass always fail the run.
+Most rules inspect syntax rather than resolved types. Three rules
+(`no-reference-identity-comparison`, `no-map-get-null-check`,
+`no-deprecated-thread-control`) run a separate best-effort type analysis: the
+file's source root, derived from its `package` declaration, is on the source
+path, so types declared in other files of the project resolve. Library
+classpaths are not configurable: expressions whose type cannot be resolved are
+skipped, so a successful run does not certify full type coverage. Compiler
+messages from this pass do not appear as raw CLI output. Syntax errors in the
+main parsing pass always fail the run.
 
 ## Building and releasing
 
