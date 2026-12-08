@@ -73,6 +73,8 @@ java -jar 2heaven.jar src/main/java
   The default threshold is ERROR. Parse failures include source locations; files
   with invalid syntax are never silently treated as clean.
 - Overlapping input paths are normalized and deduplicated.
+- `--format github` prints each finding as a GitHub Actions annotation
+  (`::error file=...,line=...::message`), so it shows up on the pull request diff.
 
 ### Configuration and suppressions
 
@@ -113,7 +115,7 @@ In GitHub Actions:
 - uses: actions/setup-java@v4
   with: { distribution: temurin, java-version: 27 }
 - run: curl -sL -o 2heaven.jar https://github.com/pierregueroult/2heaven/releases/latest/download/2heaven-0.3.0.jar
-- run: java -jar 2heaven.jar src/main/java
+- run: java -jar 2heaven.jar --format github src/main/java
 ```
 
 Pin the URL to a specific tag (e.g. `releases/download/v0.3.0/...`) for

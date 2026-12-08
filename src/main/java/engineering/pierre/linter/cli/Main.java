@@ -22,6 +22,9 @@ import java.util.stream.Stream;
 
 /// Command-line runner with explicit operational failures and configurable policy.
 public final class Main {
+    private static final String USAGE =
+            "Usage: java -jar 2heaven.jar [--config <properties-file>] [--format text|github] <path>...";
+
     private Main() {
         super();
     }
@@ -47,9 +50,10 @@ public final class Main {
         List<String> roots = new ArrayList<>();
         Path configFile = Path.of(".2heaven.properties");
         boolean explicitConfig = false;
+        boolean github = false;
         for (int i = 0; i < args.length; i++) {
             if (args[i].equals("--help")) {
-                out.println("Usage: java -jar 2heaven.jar [--config <properties-file>] <path>...");
+                out.println(USAGE);
                 return 0;
             }
             if (args[i].equals("--config")) {
@@ -58,6 +62,11 @@ public final class Main {
                 }
                 configFile = Path.of(args[i]);
                 explicitConfig = true;
+            } else if (args[i].equals("--format")) {
+                if (++i == args.length || !args[i].equals("text") && !args[i].equals("github")) {
+                    throw new IllegalArgumentException("--format requires 'text' or 'github'");
+                }
+                github = args[i].equals("github");
             } else if (args[i].startsWith("--")) {
                 throw new IllegalArgumentException("Unknown option: " + args[i]);
             } else {
@@ -65,7 +74,7 @@ public final class Main {
             }
         }
         if (roots.isEmpty()) {
-            throw new IllegalArgumentException("Usage: java -jar 2heaven.jar [--config <file>] <path>...");
+            throw new IllegalArgumentException(USAGE);
         }
         Properties properties = new Properties();
         if (explicitConfig || Files.exists(configFile)) {
@@ -114,11 +123,37 @@ public final class Main {
                 .map(v -> new LintViolation(v.path(), v.ruleName(), severities.getOrDefault(v.ruleName(), v.severity()),
                         v.line(), v.column(), v.message()))
                 .toList();
-        violations.forEach(out::println);
+        for (LintViolation violation : violations) {
+            out.println(github ? githubAnnotation(violation) : violation.toString());
+        }
         long failures = violations.stream().filter(v -> v.severity().compareTo(threshold) >= 0).count();
         out.printf("%d violation(s) (%d at or above %s) in %d file(s)%n",
                 violations.size(), failures, threshold, uniqueFiles.size());
         return failures > 0 ? 1 : 0;
+    }
+
+    /// Formats [violation] as a GitHub Actions workflow command, so the finding
+    /// shows up as an annotation on the pull request diff.
+    private static String githubAnnotation(LintViolation violation) {
+        String level = switch (violation.severity()) {
+            case ERROR -> "error";
+            case WARNING -> "warning";
+            case INFO -> "notice";
+        };
+        return "::" + level
+                + " file=" + escapeProperty(relative(violation.path()).toString())
+                + ",line=" + violation.line()
+                + ",col=" + violation.column()
+                + ",title=" + escapeProperty(violation.ruleName())
+                + "::" + escapeData(violation.message());
+    }
+
+    private static String escapeData(String value) {
+        return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A");
+    }
+
+    private static String escapeProperty(String value) {
+        return escapeData(value).replace(":", "%3A").replace(",", "%2C");
     }
 
     private static Severity severity(String value) {
