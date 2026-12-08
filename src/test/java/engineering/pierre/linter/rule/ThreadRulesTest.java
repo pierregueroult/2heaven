@@ -77,4 +77,45 @@ final class ThreadRulesTest {
 
         assertTrue(violations.isEmpty(), "Expected no violations but got: " + violations);
     }
+
+    @Test
+    void unsafeNamesOnNonThreadReceiversAreAccepted() throws IOException {
+        List<LintViolation> violations = check("""
+                final class Sample {
+                    void run(Player player, Thread worker) {
+                        player.suspend();
+                        player.resume();
+                        player.stop();
+                        worker.interrupt();
+                    }
+                }
+
+                final class Player {
+                    void suspend() {
+                    }
+                    void resume() {
+                    }
+                    void stop() {
+                    }
+                }
+                """);
+
+        assertTrue(violations.isEmpty(), "Expected no violations but got: " + violations);
+    }
+
+    @Test
+    void stopOnThreadSubclassIsFlagged() throws IOException {
+        List<LintViolation> violations = check("""
+                final class Sample {
+                    void run(Worker worker) {
+                        worker.stop();
+                    }
+                }
+
+                final class Worker extends Thread {
+                }
+                """);
+
+        assertEquals(1, violations.size());
+    }
 }

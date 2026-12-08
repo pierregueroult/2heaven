@@ -15,7 +15,7 @@ project required.
 | `no-catch-generic-exception` | ERROR | Catching `Exception`/`Throwable`/`RuntimeException` |
 | `no-print-stack-trace` | WARNING | `printStackTrace()` calls |
 | `no-swallow-interrupted-exception` | ERROR | Swallowed `InterruptedException` |
-| `no-deprecated-thread-control` | WARNING | Deprecated `Thread.stop/suspend/resume` |
+| `no-deprecated-thread-control` | ERROR | `Thread.stop/suspend/resume` on a `Thread` receiver (removed, unsafe) |
 | `no-raw-types` | ERROR | Raw types |
 | `no-unchecked-cast` | ERROR | Unchecked casts |
 | `equals-without-hashcode` | ERROR | `equals()` without `hashCode()` |
@@ -36,7 +36,7 @@ project required.
 | `equals-overload-not-override` | ERROR | `equals(X)` with `X != Object` overloads but never overrides `equals(Object)` |
 | `no-stream-just-for-foreach` | WARNING | `collection.stream().forEach(...)` instead of `collection.forEach(...)` |
 | `no-stream-without-terminal-op` | ERROR | Stream pipeline with no terminal operation (lazy: computes nothing) |
-| `no-map-get-null-check` | WARNING | Null-checking `map.get(key)` instead of `getOrDefault`/`computeIfAbsent`/`containsKey` |
+| `no-map-get-null-check` | ERROR | Null-checking `map.get(key)` on a `java.util.Map` instead of `getOrDefault`/`computeIfAbsent`/`containsKey` |
 | `no-null-collection-element` | WARNING | `add(null)` / `put(k, null)` on collections |
 | `no-null-collection-return` | WARNING | `return null` from a Collection/Map-returning method (return an empty one) |
 | `prefer-defensive-copy` | WARNING | Returning a mutable collection field directly instead of `List.copyOf`/unmodifiable view |
