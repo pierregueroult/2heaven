@@ -10,6 +10,7 @@ import engineering.pierre.linter.Rule;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /// Flags the deprecated, unsafe thread control methods `stop()`, `suspend()`
@@ -59,7 +60,7 @@ public final class NoDeprecatedThreadControlRule implements Rule {
                 if (select.getExpression() instanceof IdentifierTree id) {
                     String receiver = id.getName().toString();
                     return receiver.equals("Thread")
-                            || receiver.toLowerCase().contains("thread");
+                            || receiver.toLowerCase(Locale.ROOT).contains("thread");
                 }
                 return false;
             }

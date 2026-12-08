@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -110,7 +111,7 @@ public final class RequireFinalLockObjectRule implements Rule {
                             violations.add(violation(context, node,
                                     "lock field '" + fieldName + "' must be `private final` with type "
                                             + "Object or ReentrantLock (current: "
-                                            + field.getModifiers().getFlags().toString().toLowerCase()
+                                            + field.getModifiers().getFlags().toString().toLowerCase(Locale.ROOT)
                                             + " " + TypeNames.simpleName(field.getType()) + ")"));
                         }
                     }
