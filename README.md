@@ -152,12 +152,15 @@ boolean failed = violations.stream().anyMatch(config::isFailure);
 
 ## Analysis limits
 
-Most rules inspect syntax rather than resolved project types. The reference
-identity rule performs a separate best-effort type analysis and skips unresolved
-operand types. Project classpaths and cross-file semantic analysis are not yet
-configurable; a successful run does not certify full type coverage. Compiler
-messages from this best-effort pass do not appear as raw CLI output. Syntax
-errors in the main parsing pass always fail the run.
+Most rules inspect syntax rather than resolved types. Three rules
+(`no-reference-identity-comparison`, `no-map-get-null-check`,
+`no-deprecated-thread-control`) run a separate best-effort type analysis: the
+file's source root, derived from its `package` declaration, is on the source
+path, so types declared in other files of the project resolve. Library
+classpaths are not configurable: expressions whose type cannot be resolved are
+skipped, so a successful run does not certify full type coverage. Compiler
+messages from this pass do not appear as raw CLI output. Syntax errors in the
+main parsing pass always fail the run.
 
 ## Building and releasing
 
