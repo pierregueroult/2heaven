@@ -174,3 +174,7 @@ jar and attaches it to a GitHub release.
 ## Self-linting
 
 This repository runs its own linter on its sources in CI (`.github/workflows/lint.yml`).
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).

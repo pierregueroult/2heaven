@@ -11,6 +11,15 @@
 
     <name>2heaven</name>
     <description>A Java linter library</description>
+    <url>https://github.com/pierregueroult/2heaven</url>
+
+    <licenses>
+        <license>
+            <name>Apache-2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
 
     <properties>
         <maven.compiler.release>27</maven.compiler.release>
