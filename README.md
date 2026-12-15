@@ -1,8 +1,27 @@
 # 2heaven
 
-A Java linter library (Maven artifact `engineering.pierre:2heaven`) with 37 built-in rules, usable both as a **library** and as a
-**standalone command-line jar** — no build-tool plugin or code in the consuming
-project required.
+[![release](https://img.shields.io/github/v/release/pierregueroult/2heaven)](https://github.com/pierregueroult/2heaven/releases/latest)
+[![lint](https://github.com/pierregueroult/2heaven/actions/workflows/lint.yml/badge.svg)](https://github.com/pierregueroult/2heaven/actions/workflows/lint.yml)
+
+A Java linter that flags what a strict code review would flag. It ships as a single jar, attached to each [GitHub release](https://github.com/pierregueroult/2heaven/releases/latest).
+
+- 37 built-in rules; ERROR is kept for bugs and broken contracts, so the default run fails only on those.
+- Runs as a command-line tool: no build-tool plugin and no code in the project it checks.
+- The same jar is a library, for tools that want the findings as objects.
+- Three rules resolve types across the project's own sources instead of guessing from names.
+- `--format github` turns findings into annotations on the pull request diff.
+
+The jar from the release is the only distribution: 2heaven is not published to Maven Central. It needs Java 27 or later.
+
+## Quick start
+
+```bash
+curl -sL -o 2heaven.jar \
+  https://github.com/pierregueroult/2heaven/releases/download/v0.4.0/2heaven-0.4.0.jar
+java -jar 2heaven.jar src/main/java
+```
+
+The exit code is `0` when nothing reaches the failure threshold and `1` when something does. See [GitHub Actions](#in-github-actions) to run it on every pull request.
 
 ## Built-in rules
 
@@ -40,9 +59,9 @@ project required.
 | `no-null-collection-element` | WARNING | `add(null)` / `put(k, null)` on collections |
 | `no-null-collection-return` | WARNING | `return null` from a Collection/Map-returning method (return an empty one) |
 | `prefer-defensive-copy` | WARNING | Returning a mutable collection field directly instead of `List.copyOf`/unmodifiable view |
-| `no-enum-values-in-loop` | WARNING | `for (... : Enum.values())` — clones the array each call |
+| `no-enum-values-in-loop` | WARNING | `for (... : Enum.values())`, which clones the array on each call |
 | `prefer-instanceof-pattern` | WARNING | `instanceof` + manual cast instead of a pattern variable `instanceof T t` |
-| `no-catch-and-rethrow-same` | WARNING | `catch (E e) { throw e; }` — propagate with `throws` instead |
+| `no-catch-and-rethrow-same` | WARNING | `catch (E e) { throw e; }`: propagate with `throws` instead |
 | `enum-switch-missing-default` | WARNING | Enum switch with no `default` and not covering all constants (compiler adds a silent empty default) |
 | `no-mutable-hashcode-fields` | ERROR | Mutable fields in a class overriding `hashCode()` (breaks hash-based collections) |
 
@@ -57,14 +76,7 @@ the documentation.
 
 ## Use as a command-line tool (recommended for CI)
 
-Download the jar from the [latest release](../../releases/latest) and run it —
-no installation, no code in the consuming project:
-
-```bash
-curl -sL -o 2heaven.jar \
-  https://github.com/pierregueroult/2heaven/releases/latest/download/2heaven-0.4.0.jar
-java -jar 2heaven.jar src/main/java
-```
+Download the jar from the [latest release](https://github.com/pierregueroult/2heaven/releases/latest), as in the [quick start](#quick-start), and run it on files or directories:
 
 - Accepts files and/or directories (directories are searched recursively for `.java`).
 - Prints one `path:line:col: SEVERITY [rule] message` line per violation.
@@ -109,19 +121,38 @@ all rules within that declaration. Suppressions also work through the library
 API; they never hide parse failures. Add a comment explaining intentional
 exceptions.
 
-In GitHub Actions:
+### In GitHub Actions
 
 ```yaml
 - uses: actions/setup-java@v4
   with: { distribution: temurin, java-version: 27 }
-- run: curl -sL -o 2heaven.jar https://github.com/pierregueroult/2heaven/releases/latest/download/2heaven-0.4.0.jar
+- run: curl -sL -o 2heaven.jar https://github.com/pierregueroult/2heaven/releases/download/v0.4.0/2heaven-0.4.0.jar
 - run: java -jar 2heaven.jar --format github src/main/java
 ```
 
-Pin the URL to a specific tag (e.g. `releases/download/v0.4.0/...`) for
-reproducible builds. Requires Java 27+ on the runner.
+The URL is pinned to a release tag, so builds stay reproducible; change both
+numbers to upgrade. Requires Java 27+ on the runner.
 
 ## Use as a library
+
+The library is the same jar as the CLI, with no runtime dependency. Put the release jar on your classpath:
+
+```bash
+javac -cp 2heaven-0.4.0.jar MyTool.java
+```
+
+With Gradle, keep the jar in the project (for example `libs/`):
+
+```kotlin
+dependencies { implementation(files("libs/2heaven-0.4.0.jar")) }
+```
+
+With Maven, install the jar in your local repository once, then depend on it:
+
+```bash
+mvn install:install-file -Dfile=2heaven-0.4.0.jar \
+  -DgroupId=engineering.pierre -DartifactId=2heaven -Dversion=0.4.0 -Dpackaging=jar
+```
 
 ```xml
 <dependency>
@@ -130,6 +161,8 @@ reproducible builds. Requires Java 27+ on the runner.
     <version>0.4.0</version>
 </dependency>
 ```
+
+Then lint files:
 
 ```java
 import engineering.pierre.linter.Linter;
@@ -162,18 +195,14 @@ skipped, so a successful run does not certify full type coverage. Compiler
 messages from this pass do not appear as raw CLI output. Syntax errors in the
 main parsing pass always fail the run.
 
-## Building and releasing
+## Development
 
 ```bash
-mvn package        # build + test (JDK 27)
+mvn verify                                                  # build and test (JDK 27)
+java -jar target/2heaven-*.jar src/main/java src/test/java  # lint the linter
 ```
 
-Pushing a `v*` tag triggers the release workflow, which builds the executable
-jar and attaches it to a GitHub release.
-
-## Self-linting
-
-This repository runs its own linter on its sources in CI (`.github/workflows/lint.yml`).
+CI runs the same self-lint on every pull request (`.github/workflows/lint.yml`); the fixtures under `src/test/resources/fixtures/` break rules on purpose and stay out of it. Pushing a `v*` tag runs the release workflow, which builds the jar and attaches it to a GitHub release.
 
 ## License
 
